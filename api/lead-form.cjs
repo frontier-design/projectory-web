@@ -3,8 +3,9 @@
  *
  * Receives the website's lead forms (Contact, Estimate request, footer Intro
  * deck, Partners page Apply overlay) and records each one in Pipedrive:
- *   1. drops spam (honeypot filled, filled in too fast, throwaway email,
- *      links in the name/company, or a link-stuffed message; see Spam rules)
+ *   1. drops spam (Vercel BotID flags an automated browser, honeypot filled,
+ *      filled in too fast, throwaway email, a blocked company, links in the
+ *      name/company, or a link-stuffed message; see Spam rules)
  *   2. validates the form
  *   3. organization: reuses one with the exact company name, else creates it
  *   4. person: reuses one with the exact email (filling in a missing name,
@@ -100,6 +101,10 @@ const CONTEXT = [
 ];
 
 // ── Spam rules ───────────────────────────────────────────────────────────────
+// Senders who got past the other rules, matched on the company they enter
+// (lowercase, compared after trimming). Add to this when a spammer repeats.
+const BLOCKED_COMPANIES = new Set(["scarsdale capital"]);
+
 // A match is dropped silently (the bot is told it worked) and logged with its
 // reason, so a real lead caught by mistake shows up in the logs.
 
@@ -351,6 +356,9 @@ function spamReason(body) {
   // The domain of a throwaway service isn't personal data, so it can be logged.
   if (disposable) return `disposable email (${disposable})`;
 
+  const company = str(fields.company, 200).trim().toLowerCase().replace(/\s+/g, " ");
+  if (BLOCKED_COMPANIES.has(company)) return "blocked company";
+
   // People don't put links in their name; spam bots do. A company field may
   // legitimately hold "www.acme.com", so only full URLs and link tags count there.
   const countLinks = (v) => (str(v, 5000).match(LINK_RE) || []).length;
@@ -560,6 +568,23 @@ function fieldValues(s) {
 
 // ── Handler ──────────────────────────────────────────────────────────────────
 
+/**
+ * Vercel BotID (see src/main.tsx): "botid" when the request came from an
+ * automated browser, else null. If the check itself fails (BotID not set up on
+ * this deployment, Vercel's API down), the lead goes through: a lost real lead
+ * costs more than a spam one, and the error is logged so it gets fixed.
+ */
+async function botReason() {
+  try {
+    const { checkBotId } = require("botid/server");
+    const verification = await checkBotId();
+    return verification.isBot ? "botid" : null;
+  } catch (error) {
+    console.error(`[lead-form] BotID check failed, lead not checked: ${error.message}`);
+    return null;
+  }
+}
+
 async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -577,7 +602,7 @@ async function handler(req, res) {
   }
 
   // Bots get a normal-looking success so they learn nothing.
-  const spam = spamReason(body);
+  const spam = (await botReason()) || spamReason(body);
   if (spam) {
     const form = FORM_LABELS[body.form] ? body.form : "unknown";
     console.warn(`[lead-form] dropped as spam (${spam}) form=${form}`);

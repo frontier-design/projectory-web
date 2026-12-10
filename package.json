@@ -19,6 +19,7 @@
     "setup:pipedrive": "node scripts/setup-pipedrive.cjs"
   },
   "dependencies": {
+    "botid": "^1.5.15",
     "cors": "^2.8.5",
     "d3": "^7.9.0",
     "dotenv": "^17.2.1",
