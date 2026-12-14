@@ -29,6 +29,6 @@
     { "source": "/api/laser-focus-form", "destination": "/api/laser-focus-form.cjs" },
     { "source": "/api/venting-machine-form", "destination": "/api/venting-machine-form.cjs" },
     { "source": "/api/:path*", "destination": "/api/:path*.cjs" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!\\.well-known/)(?!.*\\.[A-Za-z0-9]+$).*)", "destination": "/index.html" }
   ]
 }
