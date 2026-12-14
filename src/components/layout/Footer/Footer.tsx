@@ -168,6 +168,7 @@ const Footer = () => {
             <a
               href="https://wa.me/16474552051"
               target="_blank"
+              aria-label="Message Projectory on WhatsApp"
               rel="noopener noreferrer"
               className={styles.socialIcon}
             >
@@ -176,6 +177,7 @@ const Footer = () => {
             <a
               href="https://www.youtube.com/@projectorylive/playlists?app=desktop"
               target="_blank"
+              aria-label="Projectory on YouTube"
               rel="noopener noreferrer"
               className={styles.socialIcon}
             >
@@ -184,6 +186,7 @@ const Footer = () => {
             <a
               href="https://www.instagram.com/projectory.live/"
               target="_blank"
+              aria-label="Projectory on Instagram"
               rel="noopener noreferrer"
               className={styles.socialIcon}
             >
@@ -192,6 +195,7 @@ const Footer = () => {
             <a
               href="https://ca.linkedin.com/company/theprojectory"
               target="_blank"
+              aria-label="Projectory on LinkedIn"
               rel="noopener noreferrer"
               className={styles.socialIcon}
             >
