@@ -131,6 +131,8 @@
 
     <script>
       !(function (key) {
+        // RB2B visitor tracking: live site only, so staging reviews don't show up as visitors.
+        if (!/^(www\.)?projectory\.live$/.test(location.hostname)) return;
         if (window.reb2b) return;
         window.reb2b = { loaded: true };
         var s = document.createElement('script');
