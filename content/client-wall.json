@@ -1,6 +1,14 @@
 {
   "cards": [
     {
+      "client": "Surescripts",
+      "logo": "/media/client-wall/surescripts.svg",
+      "eventType": "content/event-types/leadership-summit.json",
+      "industry": "content/industries/healthcare.json",
+      "location": "Scottsdale, AZ",
+      "attendance": 250
+    },
+    {
       "client": "THIS IS A TEST",
       "logo": "/media/client-wall/cibc.webp",
       "eventType": "content/event-types/sales-kickoff.json",
@@ -8,14 +16,6 @@
       "location": "Toronto, ON",
       "attendance": 500,
       "video": "https://res.cloudinary.com/dazzkestf/video/upload/q_auto/v1749518979/CIBC_2024_Testimonial_IP_Website_V2_xomytk_vjqsrz.mp4"
-    },
-    {
-      "client": "Surescripts",
-      "logo": "/media/client-wall/surescripts.svg",
-      "eventType": "content/event-types/leadership-summit.json",
-      "industry": "content/industries/healthcare.json",
-      "location": "Scottsdale, AZ",
-      "attendance": 250
     },
     {
       "client": "CEMA",
