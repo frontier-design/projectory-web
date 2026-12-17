@@ -1,18 +1,11 @@
 import { useState, type MouseEvent } from 'react';
 import { FiArrowRight } from 'react-icons/fi';
-import type { EventType, WallEvent } from './clientWallData';
+import type { WallEvent } from './clientWallData';
 import styles from './ClientCard.module.css';
 
-/** Each event type wears one of the four brand accents (on the card's back). */
-const ACCENT: Record<EventType, 'coral' | 'teal' | 'lime' | 'pink'> = {
-  'Sales Kickoff': 'coral',
-  'Leadership Summit': 'teal',
-  'User/Customer Conference': 'lime',
-  'Industry Event': 'pink',
-};
-
 /** Flips on hover (mouse), tap (touch) or keyboard focus. The back takes its event type's
-    colour wash, like the Pricing cards. */
+    colour wash (one of the four brand accents, set per type in the CMS), like the Pricing
+    cards. */
 function ClientCard({ event }: { event: WallEvent }) {
   const [flipped, setFlipped] = useState(false);
 
@@ -23,7 +16,7 @@ function ClientCard({ event }: { event: WallEvent }) {
 
   return (
     <li
-      className={`${styles.card} ${styles[ACCENT[event.eventType]]}`}
+      className={`${styles.card} ${styles[event.eventType?.accent ?? 'coral']}`}
       data-flipped={flipped || undefined}
       onClick={onClick}
       onMouseLeave={() => setFlipped(false)}
@@ -40,7 +33,7 @@ function ClientCard({ event }: { event: WallEvent }) {
         </div>
 
         <div className={styles.back}>
-          <p className={styles.backType}>{event.eventType}</p>
+          {event.eventType && <p className={styles.backType}>{event.eventType.name}</p>}
           <p className={styles.backClient}>{event.name}</p>
           {(event.attendance || event.location) && (
             <dl className={styles.meta}>

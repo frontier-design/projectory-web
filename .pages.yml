@@ -1,6 +1,7 @@
 # Frontier CMS (frontier-design/frontier-cms). The client edits only the Client Wall on the
-# Case Studies page: content/client-wall.json, with logos in public/media/client-wall/.
-# The event type and industry values must match the lists in
+# Case Studies page: its cards (content/client-wall.json, logos in public/media/client-wall/)
+# and the event types and industries the cards pick from (content/event-types/,
+# content/industries/). The site reads them in
 # src/pages/CaseStudies/components/ClientWall/clientWallData.ts.
 media:
   - name: logos
@@ -38,31 +39,15 @@ content:
             required: true
             options: { media: logos }
           - name: eventType
-            label: Event type
-            type: select
+            label: Event type (add new ones under Event Types)
+            type: reference
             required: true
-            options:
-              values:
-                - Sales Kickoff
-                - Leadership Summit
-                - User/Customer Conference
-                - Industry Event
+            options: { collection: event-types, label: '{fields.name}', search: name }
           - name: industry
-            label: Industry
-            type: select
+            label: Industry (add new ones under Industries)
+            type: reference
             required: true
-            options:
-              values:
-                - Finance
-                - Healthcare
-                - Tech
-                - Construction
-                - Retail
-                - Professional Services
-                - Energy
-                - Media
-                - Logistics
-                - Events
+            options: { collection: industries, label: '{fields.name}', search: name }
           - name: location
             label: Location (e.g. Toronto, ON)
             type: string
@@ -72,3 +57,50 @@ content:
           - name: video
             label: Testimonial video link (optional)
             type: string
+
+  - name: event-types
+    label: Event Types
+    description: The event types cards can have. They fill the wall's Event Type dropdown, which lists only the types some card uses.
+    type: collection
+    path: content/event-types
+    format: json
+    filename: '{primary}.json'
+    view:
+      fields: [name, color, order]
+    fields:
+      - name: name
+        label: Name (shown on the card and in the dropdown)
+        type: string
+        required: true
+        pattern: { regex: '^.{1,60}$', message: 'At most 60 characters.' }
+      - name: color
+        label: Card colour (the back of the card; left empty, one is picked for you)
+        type: select
+        options:
+          values:
+            - { value: coral, label: Coral }
+            - { value: teal, label: Teal }
+            - { value: lime, label: Lime }
+            - { value: pink, label: Pink }
+      - name: order
+        label: Position in the dropdown (1 = first; empty = last, then A–Z)
+        type: number
+
+  - name: industries
+    label: Industries
+    description: The industries cards can have. They fill the wall's Industry dropdown, which lists only the industries some card uses.
+    type: collection
+    path: content/industries
+    format: json
+    filename: '{primary}.json'
+    view:
+      fields: [name, order]
+    fields:
+      - name: name
+        label: Name (shown in the dropdown)
+        type: string
+        required: true
+        pattern: { regex: '^.{1,60}$', message: 'At most 60 characters.' }
+      - name: order
+        label: Position in the dropdown (1 = first; empty = last, then A–Z)
+        type: number
