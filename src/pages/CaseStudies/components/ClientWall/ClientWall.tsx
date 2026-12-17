@@ -3,8 +3,8 @@ import SectionHeader from '../SectionHeader/SectionHeader';
 import ClientCard from './ClientCard';
 import GlassSelect from './GlassSelect';
 import {
-  eventTypes,
-  industries,
+  usedEventTypes,
+  usedIndustries,
   wallEvents,
   type EventType,
   type Industry,
@@ -12,7 +12,8 @@ import {
 import styles from './ClientWall.module.css';
 
 /** Every event as a client logo, filtered by event type and industry from two glass dropdowns.
-    Hovering or tapping a logo flips it to the event's details. */
+    Hovering or tapping a logo flips it to the event's details. The cards come from
+    Frontier CMS (content/client-wall.json); with none saved, the section is left out. */
 const ClientWall = () => {
   const [type, setType] = useState<EventType | null>(null);
   const [industry, setIndustry] = useState<Industry | null>(null);
@@ -34,6 +35,8 @@ const ClientWall = () => {
   const industryCount = (i: Industry | null) =>
     wallEvents.filter((e) => (!i || e.industry === i) && (!type || e.eventType === type)).length;
 
+  if (total === 0) return null;
+
   return (
     <section className={styles.section}>
       <SectionHeader eyebrow="Our Clients" title={`${total} Voices\nFind Yours`} accent="lime" />
@@ -43,7 +46,7 @@ const ClientWall = () => {
           <GlassSelect
             allLabel="All Event Types"
             label="Event type"
-            options={eventTypes}
+            options={usedEventTypes}
             value={type}
             countFor={typeCount}
             onChange={setType}
@@ -51,7 +54,7 @@ const ClientWall = () => {
           <GlassSelect
             allLabel="All Industries"
             label="Industry"
-            options={industries}
+            options={usedIndustries}
             value={industry}
             countFor={industryCount}
             onChange={setIndustry}

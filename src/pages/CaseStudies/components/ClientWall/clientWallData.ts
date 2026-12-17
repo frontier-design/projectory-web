@@ -1,9 +1,8 @@
-// Client wall (Case Studies page): PLACEHOLDER data laid out like the logo-wall mockup.
-// The pairings of client, event type and industry, and the locations and attendance
-// figures, are made up; only the logos and the testimonial videos are real.
-import cibc from '@/assets/images/logos/cibc.webp';
-import cema from '@/assets/images/logos/cema.webp';
-import deloitte from '@/assets/images/logos/deloitte.webp';
+// Client wall (Case Studies page). The cards are edited by the client in Frontier CMS,
+// which saves them to content/client-wall.json and their logos to public/media/client-wall/
+// (see .pages.yml). The event type and industry lists below must match the select options
+// there.
+import content from '../../../../../content/client-wall.json';
 
 export const eventTypes = [
   'Sales Kickoff',
@@ -28,98 +27,60 @@ export const industries = [
 export type EventType = (typeof eventTypes)[number];
 export type Industry = (typeof industries)[number];
 
-type Client = {
+export type WallEvent = {
+  id: string;
   name: string;
   logo: string;
+  eventType: EventType;
   industry: Industry;
-  location: string;
-  /** A testimonial video, when there is one (the client's case-study video). */
+  location?: string;
+  attendance?: number;
+  /** A testimonial video link, when there is one. */
   video?: string;
 };
 
-const VIDEO = 'https://res.cloudinary.com/dazzkestf/video/upload/q_auto';
+type SavedCard = {
+  client?: unknown;
+  logo?: unknown;
+  eventType?: unknown;
+  industry?: unknown;
+  location?: unknown;
+  attendance?: unknown;
+  video?: unknown;
+};
 
-const clients = {
-  cibc: {
-    name: 'CIBC',
-    logo: cibc,
-    industry: 'Finance',
-    location: 'Toronto, ON',
-    video: `${VIDEO}/v1749518979/CIBC_2024_Testimonial_IP_Website_V2_xomytk_vjqsrz.mp4`,
-  },
-  // Same white logo the Surescripts case study uses; not in the repo yet.
-  surescripts: {
-    name: 'Surescripts',
-    logo: 'https://surescripts.com/themes/surescripts/templates/landing-pages/assets/images/logo--white.svg',
-    industry: 'Healthcare',
-    location: 'Scottsdale, AZ',
-  },
-  cema: {
-    name: 'CEMA',
-    logo: cema,
-    industry: 'Events',
-    location: 'Chicago, IL',
-    video: `${VIDEO}/v1749519222/CEMA_Multiple_Client_Testimonial_IP_Website_WITH_AUDIO_V4_aqvrpm_f37cn7.mp4`,
-  },
-  deloitte: {
-    name: 'Deloitte',
-    logo: deloitte,
-    industry: 'Professional Services',
-    location: 'Toronto, ON',
-    video: `${VIDEO}/v1749520819/Deloitte_2024_Client_Testimonials_c7n2c3_u7ol2s.mp4`,
-  },
-} satisfies Record<string, Client>;
+const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+const isEventType = (value: string): value is EventType =>
+  (eventTypes as readonly string[]).includes(value);
+const isIndustry = (value: string): value is Industry =>
+  (industries as readonly string[]).includes(value);
 
-type ClientId = keyof typeof clients;
+/** Cards as saved, minus any the wall can't show: an empty list item, or one missing its
+    client name, logo, event type or industry. */
+export const wallEvents: WallEvent[] = ((content.cards ?? []) as (SavedCard | null)[]).flatMap(
+  (card, i) => {
+    if (!card) return [];
+    const name = text(card.client);
+    const logo = text(card.logo);
+    const eventType = text(card.eventType);
+    const industry = text(card.industry);
+    if (!name || !logo || !isEventType(eventType) || !isIndustry(industry)) return [];
+    const attendance = Number(card.attendance);
+    return [
+      {
+        id: `${i}-${name}`,
+        name,
+        logo,
+        eventType,
+        industry,
+        location: text(card.location) || undefined,
+        attendance: attendance > 0 ? Math.round(attendance) : undefined,
+        video: text(card.video) || undefined,
+      },
+    ];
+  }
+);
 
-const SK = 'Sales Kickoff';
-const LS = 'Leadership Summit';
-const UC = 'User/Customer Conference';
-const IE = 'Industry Event';
-
-// In the mockup's order.
-const rows: [ClientId, EventType][] = [
-  ['cibc', SK],
-  ['surescripts', LS],
-  ['cema', IE],
-  ['deloitte', IE],
-  ['deloitte', UC],
-  ['cema', LS],
-  ['cibc', SK],
-  ['surescripts', LS],
-  ['cema', IE],
-  ['surescripts', LS],
-  ['deloitte', SK],
-  ['cibc', LS],
-  ['surescripts', SK],
-  ['cibc', LS],
-  ['cema', IE],
-  ['deloitte', IE],
-  ['cema', SK],
-  ['deloitte', UC],
-  ['surescripts', LS],
-  ['cibc', LS],
-  ['surescripts', SK],
-  ['cibc', IE],
-  ['cema', SK],
-  ['deloitte', UC],
-  ['cibc', IE],
-  ['deloitte', LS],
-  ['surescripts', IE],
-  ['cema', LS],
-  ['cema', IE],
-  ['surescripts', UC],
-  ['cibc', IE],
-  ['deloitte', LS],
-];
-
-const ATTENDANCE = [500, 250, 1200, 800, 350, 2000, 150, 600];
-
-export type WallEvent = Client & { id: string; eventType: EventType; attendance: number };
-
-export const wallEvents: WallEvent[] = rows.map(([clientId, eventType], i) => ({
-  id: `${clientId}-${i}`,
-  ...clients[clientId],
-  eventType,
-  attendance: ATTENDANCE[i % ATTENDANCE.length],
-}));
+/** Only the options some card uses, in the lists' order. */
+export const usedEventTypes = eventTypes.filter((t) => wallEvents.some((e) => e.eventType === t));
+export const usedIndustries = industries.filter((i) => wallEvents.some((e) => e.industry === i));

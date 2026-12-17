@@ -1,0 +1,39 @@
+{
+  "cards": [
+    {
+      "client": "CIBC",
+      "logo": "/media/client-wall/cibc.webp",
+      "eventType": "Sales Kickoff",
+      "industry": "Finance",
+      "location": "Toronto, ON",
+      "attendance": 500,
+      "video": "https://res.cloudinary.com/dazzkestf/video/upload/q_auto/v1749518979/CIBC_2024_Testimonial_IP_Website_V2_xomytk_vjqsrz.mp4"
+    },
+    {
+      "client": "Surescripts",
+      "logo": "https://surescripts.com/themes/surescripts/templates/landing-pages/assets/images/logo--white.svg",
+      "eventType": "Leadership Summit",
+      "industry": "Healthcare",
+      "location": "Scottsdale, AZ",
+      "attendance": 250
+    },
+    {
+      "client": "CEMA",
+      "logo": "/media/client-wall/cema.webp",
+      "eventType": "Industry Event",
+      "industry": "Events",
+      "location": "Chicago, IL",
+      "attendance": 1200,
+      "video": "https://res.cloudinary.com/dazzkestf/video/upload/q_auto/v1749519222/CEMA_Multiple_Client_Testimonial_IP_Website_WITH_AUDIO_V4_aqvrpm_f37cn7.mp4"
+    },
+    {
+      "client": "Deloitte",
+      "logo": "/media/client-wall/deloitte.webp",
+      "eventType": "Industry Event",
+      "industry": "Professional Services",
+      "location": "Toronto, ON",
+      "attendance": 800,
+      "video": "https://res.cloudinary.com/dazzkestf/video/upload/q_auto/v1749520819/Deloitte_2024_Client_Testimonials_c7n2c3_u7ol2s.mp4"
+    }
+  ]
+}

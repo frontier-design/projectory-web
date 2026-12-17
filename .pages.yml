@@ -1,0 +1,74 @@
+# Frontier CMS (frontier-design/frontier-cms). The client edits only the Client Wall on the
+# Case Studies page: content/client-wall.json, with logos in public/media/client-wall/.
+# The event type and industry values must match the lists in
+# src/pages/CaseStudies/components/ClientWall/clientWallData.ts.
+media:
+  - name: logos
+    label: Client logos
+    input: public/media/client-wall
+    output: /media/client-wall
+    categories: [image]
+
+# Keep keys the fields don't describe when an entry is saved (default: dropped).
+settings:
+  content:
+    merge: true
+
+content:
+  - name: client-wall
+    label: Client Wall
+    description: The client logo cards on the Case Studies page. Each card flips to show the event's details.
+    type: file
+    path: content/client-wall.json
+    fields:
+      - name: cards
+        label: Cards (drag to reorder; the wall shows them in this order)
+        type: object
+        list:
+          collapsible: { collapsed: true, summary: '{client} · {eventType}' }
+        fields:
+          - name: client
+            label: Client name
+            type: string
+            required: true
+            pattern: { regex: '^.{1,80}$', message: 'At most 80 characters.' }
+          - name: logo
+            label: Logo (white on transparent, PNG, WebP or SVG)
+            type: image
+            required: true
+            options: { media: logos }
+          - name: eventType
+            label: Event type
+            type: select
+            required: true
+            options:
+              values:
+                - Sales Kickoff
+                - Leadership Summit
+                - User/Customer Conference
+                - Industry Event
+          - name: industry
+            label: Industry
+            type: select
+            required: true
+            options:
+              values:
+                - Finance
+                - Healthcare
+                - Tech
+                - Construction
+                - Retail
+                - Professional Services
+                - Energy
+                - Media
+                - Logistics
+                - Events
+          - name: location
+            label: Location (e.g. Toronto, ON)
+            type: string
+          - name: attendance
+            label: Attendance (number of attendees)
+            type: number
+          - name: video
+            label: Testimonial video link (optional)
+            type: string

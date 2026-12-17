@@ -42,16 +42,22 @@ function ClientCard({ event }: { event: WallEvent }) {
         <div className={styles.back}>
           <p className={styles.backType}>{event.eventType}</p>
           <p className={styles.backClient}>{event.name}</p>
-          <dl className={styles.meta}>
-            <div>
-              <dt>Attendance</dt>
-              <dd>{event.attendance.toLocaleString('en-US')} attendees</dd>
-            </div>
-            <div>
-              <dt>Location</dt>
-              <dd>{event.location}</dd>
-            </div>
-          </dl>
+          {(event.attendance || event.location) && (
+            <dl className={styles.meta}>
+              {event.attendance && (
+                <div>
+                  <dt>Attendance</dt>
+                  <dd>{event.attendance.toLocaleString('en-US')} attendees</dd>
+                </div>
+              )}
+              {event.location && (
+                <div>
+                  <dt>Location</dt>
+                  <dd>{event.location}</dd>
+                </div>
+              )}
+            </dl>
+          )}
           {event.video && (
             <a
               href={event.video}
