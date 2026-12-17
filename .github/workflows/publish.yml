@@ -1,0 +1,63 @@
+# Run by the Frontier CMS "Publish to live site" button (.pages.yml `actions`).
+#
+# Projectory's editors save to `staging`, which also holds design work waiting for client
+# approval. So Publish doesn't merge staging into main: it copies only the CMS's own files
+# (CMS_PATHS) from staging to main, and the live site rebuilds with them. Code still reaches
+# main the usual way (merge staging after approval).
+#
+# The CMS sends a `payload` input (who clicked, on which entry). It's accepted and never
+# used, so nothing an editor types reaches a shell command.
+name: Publish to live site
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: Pages CMS payload as JSON (unused)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  EDITORS_BRANCH: staging
+  LIVE_BRANCH: main
+  # Everything the CMS edits (.pages.yml `content` and `media`). Keep in sync with it.
+  CMS_PATHS: content public/media/client-wall
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the live branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.LIVE_BRANCH }}
+          fetch-depth: 0
+
+      - name: Copy the CMS content from the editors' branch
+        run: |
+          git fetch origin "$EDITORS_BRANCH"
+          for path in $CMS_PATHS; do
+            # Replace the folder outright, so files deleted in the CMS go too.
+            git rm -r -q --ignore-unmatch -- "$path"
+            if git cat-file -e "origin/$EDITORS_BRANCH:$path" 2>/dev/null; then
+              git checkout "origin/$EDITORS_BRANCH" -- "$path"
+            fi
+          done
+          if git diff --cached --quiet; then
+            echo "::notice title=Nothing to publish::The live site already has the latest CMS content."
+            echo "Nothing to publish: the live site already has the latest CMS content." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git diff --cached --stat
+          git config user.name "Pages CMS Publish"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Publish CMS content from $EDITORS_BRANCH"
+          git push origin "HEAD:$LIVE_BRANCH"
+          echo "Published the CMS content from $EDITORS_BRANCH to $LIVE_BRANCH." >> "$GITHUB_STEP_SUMMARY"
