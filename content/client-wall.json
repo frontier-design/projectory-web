@@ -1,7 +1,7 @@
 {
   "cards": [
     {
-      "client": "hello",
+      "client": "THIS IS A TEST",
       "logo": "/media/client-wall/cibc.webp",
       "eventType": "content/event-types/sales-kickoff.json",
       "industry": "content/industries/finance.json",
