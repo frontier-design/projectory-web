@@ -10,6 +10,17 @@ media:
     output: /media/client-wall
     categories: [image]
 
+# Copies only the CMS's files (content/, public/media/client-wall/) from staging to main:
+# .github/workflows/publish.yml. Design and code changes still go live by merging staging.
+actions:
+  - name: publish
+    label: Publish to live site
+    workflow: publish.yml
+    confirm:
+      title: Publish to the live site?
+      message: This copies the Client Wall, its event types, industries and logos, as saved on staging, to projectory.live.
+      button: Publish
+
 # Keep keys the fields don't describe when an entry is saved (default: dropped).
 settings:
   content:
