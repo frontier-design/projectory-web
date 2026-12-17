@@ -11,7 +11,7 @@
     },
     {
       "client": "Surescripts",
-      "logo": "https://surescripts.com/themes/surescripts/templates/landing-pages/assets/images/logo--white.svg",
+      "logo": "/media/client-wall/surescripts.svg",
       "eventType": "content/event-types/leadership-summit.json",
       "industry": "content/industries/healthcare.json",
       "location": "Scottsdale, AZ",
